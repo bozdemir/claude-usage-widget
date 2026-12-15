@@ -3,6 +3,31 @@
 All notable changes to this project are documented here.
 This project follows [semantic versioning](https://semver.org/).
 
+## 0.13.9
+
+### Fixed
+
+- **Text running out of place in three skins.** Some labels were measured
+  without the letter spacing they're drawn with:
+  - **brutalist**: the LIVE badge and its rate ran past the right edge,
+    cutting off "4.6K/MIN".
+  - **dashboard**: the LIVE rate ran into the panel's edge, and the rule
+    after the CLAUDE title cut through its last letter.
+  - **strip**: with the session reset 100+ minutes away, "SESSION" ran into
+    "47% 137m". The reset time now steps aside when both don't fit.
+
+### Changed
+
+- **A new README**, with an animated demo, every theme in one picture and the
+  reference material folded into sections. The pictures are rendered by the
+  widget itself from made-up data (`scripts/gen_readme_assets.py`).
+- **Packaging metadata**: the license is declared the current way (an SPDX
+  expression with the LICENSE file attached), which setuptools will require
+  from February 2027, and Python 3.13 and 3.14 are listed.
+- **Homebrew**: `brew install bozdemir/tap/claude-usage-widget` had been
+  installing 0.6.0. The tap is current again; run `brew upgrade
+  claude-usage-widget` if you installed through it.
+
 ## 0.13.8
 
 ### Fixed

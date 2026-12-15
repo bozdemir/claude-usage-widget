@@ -127,7 +127,7 @@ You need **Python 3.10+** and a logged-in **Claude Code** (if `claude` works in 
 pip install --user --upgrade claude-usage-widget
 claude-usage              # run in the foreground
 claude-usage --detach     # or in the background (Linux and macOS)
-claude-usage --version    # 0.13.8
+claude-usage --version    # 0.13.9
 ```
 
 The widget ships its own Qt through two pure-Python wheels (PySide6-Essentials and certifi), so there's nothing else to install: no `apt`, no system libraries. On Windows, run it in the background with `pythonw` or `Start-Process`.
