@@ -456,6 +456,16 @@ Contributions are welcome. A few guidelines:
 - **Minimal runtime dependencies** — just PySide6-Essentials (Qt) and certifi (HTTPS CA bundle). No system libraries, no PyGObject/rumps; everything else uses the Python stdlib and platform-native CLIs. PRs that add heavier deps will be asked to make them optional.
 - **Code style** — follow the existing conventions. No formatter is enforced; just match the surrounding code.
 
+## Star history
+
+<a href="https://www.star-history.com/#bozdemir/claude-usage-widget&Date">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=bozdemir/claude-usage-widget&type=Date&theme=dark" />
+    <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=bozdemir/claude-usage-widget&type=Date" />
+    <img alt="Star history of bozdemir/claude-usage-widget" src="https://api.star-history.com/svg?repos=bozdemir/claude-usage-widget&type=Date" />
+  </picture>
+</a>
+
 ## License
 
 MIT
