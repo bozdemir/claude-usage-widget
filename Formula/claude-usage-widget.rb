@@ -1,8 +1,8 @@
 class ClaudeUsageWidget < Formula
   desc "Desktop widget that shows real-time Claude Code usage limits and cost"
   homepage "https://github.com/bozdemir/claude-usage-widget"
-  url "https://files.pythonhosted.org/packages/96/63/859d4f289953769abd5b4bfb75efb65fe9603f85f4fb5cc6c22898bed34b/claude_usage_widget-0.13.8.tar.gz"
-  sha256 "f16be8d08b257567d604f5f76bf5a2a8ab19887744ab135ce1c3e32f0c079f0d"
+  url "https://files.pythonhosted.org/packages/13/3c/12d26b76f861e5dbfee622d733a3d67270b62e117577053aaa331c61e04e/claude_usage_widget-0.13.9.tar.gz"
+  sha256 "984a87cc3afd566258ad4ebfe6dcf42d9415c41183f28a2fae8f97614583b686"
   license "MIT"
 
   depends_on "python@3.12"
@@ -23,6 +23,6 @@ class ClaudeUsageWidget < Formula
   end
 
   test do
-    assert_match "0.13.8", shell_output("#{bin}/claude-usage --version")
+    assert_match "0.13.9", shell_output("#{bin}/claude-usage --version")
   end
 end
