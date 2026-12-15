@@ -20,6 +20,7 @@ from PySide6.QtGui import QColor, QFontMetrics, QPainter, QPen
 
 from ._paint import (
     STALE_OPACITY, draw_text, draw_ticker_marquee, fit_expired_notice, hex_to_qcolor, mono_font,
+    text_width,
 )
 
 
@@ -107,16 +108,19 @@ def paint_osd(p: QPainter, rect: QRectF, data, scale: float = 1.0) -> None:
         draw_text(p, rect.right() - pad - nw, y + 4 * s + fm_s.ascent(),
                   notice, hex_to_qcolor(t["warn"]), small_f)
     elif getattr(data, "is_live", False):
+        # Right-aligned to the padding: both strings are measured with the
+        # letter spacing they're drawn with, or they run off the panel.
         label = "LIVE"
-        lw = fm_s.horizontalAdvance(label)
+        tm = f"{data.live_tok_per_min:.1f}K/MIN"
+        lw = text_width(label, small_f, 2 * s)
+        tw = text_width(tm, small_f, 1.5 * s)
         # red badge
         p.setPen(Qt.NoPen); p.setBrush(hex_to_qcolor(t["accent"]))
-        badge = QRectF(rect.right() - pad - lw - 10 * s - 60 * s,
-                       y + 2 * s, lw + 8 * s, fm.height() - 2 * s)
+        badge = QRectF(rect.right() - pad - tw - 6 * s - (lw + 6 * s),
+                       y + 2 * s, lw + 6 * s, fm.height() - 2 * s)
         p.drawRect(badge)
         draw_text(p, badge.x() + 4 * s, badge.y() + fm_s.ascent() + 2 * s,
                   label, QColor("#ffffff"), small_f, letter_spacing_px=2 * s)
-        tm = f"{data.live_tok_per_min:.1f}K/MIN"
         draw_text(p, badge.right() + 6 * s, badge.y() + fm_s.ascent() + 2 * s,
                   tm, hex_to_qcolor(t["ink"]), small_f, letter_spacing_px=1.5 * s)
 

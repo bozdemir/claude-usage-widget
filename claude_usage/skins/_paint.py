@@ -90,6 +90,16 @@ def ui_font(size_pt: float, weight: int = QFont.Normal, family: str = "Inter") -
     return f
 
 
+def text_width(text: str, font: QFont, letter_spacing_px: float = 0.0) -> float:
+    """Width *text* takes when drawn by :func:`draw_text` with the same
+    ``letter_spacing_px``: the spacing is part of it, so text laid out from
+    a plain measurement runs past its slot."""
+    if letter_spacing_px:
+        font = QFont(font)
+        font.setLetterSpacing(QFont.AbsoluteSpacing, letter_spacing_px)
+    return QFontMetricsF(font).horizontalAdvance(text)
+
+
 def draw_text(
     p: QPainter,
     x: float,

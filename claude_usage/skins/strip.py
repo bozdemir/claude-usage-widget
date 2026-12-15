@@ -16,7 +16,8 @@ from PySide6.QtCore import QPointF, QRectF, Qt
 from PySide6.QtGui import QFontMetrics, QPainter
 
 from ._paint import (
-    EXPIRED_NOTICE, STALE_OPACITY, draw_block_bar, draw_text, hex_to_qcolor, mono_font, ui_font,
+    EXPIRED_NOTICE, STALE_OPACITY, draw_block_bar, draw_text, hex_to_qcolor, mono_font,
+    text_width, ui_font,
 )
 
 
@@ -57,6 +58,28 @@ METRICS = {
 
 FONTS = {"family_mono": "JetBrains Mono", "family_ui": "Inter",
          "label_pt": 9, "body_pt": 11}
+
+
+def seg_text_layout(x: float, w: float, label: str, pct_txt: str, suffix: str,
+                    label_f, body_f, s: float) -> dict:
+    """Where a segment's label, percentage and reset suffix go.
+
+    The label sits top-left and "47% 137m" top-right. A segment is narrow,
+    so with a long reset (100+ minutes) the two met and overlapped; then the
+    suffix is left out and the percentage takes its place.
+    """
+    label_x = x + 12 * s
+    label_right = label_x + text_width(label, label_f, 1.5 * s)
+    right = x + w - 12 * s
+    pct_w = text_width(pct_txt, body_f)
+    if suffix:
+        suf_w = text_width(suffix, label_f)
+        pct_x = right - suf_w - 6 * s - pct_w
+        if pct_x >= label_right + 4 * s:
+            return {"label_x": label_x, "label_right": label_right,
+                    "pct_x": pct_x, "suffix_x": right - suf_w}
+    return {"label_x": label_x, "label_right": label_right,
+            "pct_x": right - pct_w, "suffix_x": None}
 
 
 def paint_osd(p: QPainter, rect: QRectF, data, scale: float = 1.0) -> None:
@@ -111,20 +134,18 @@ def paint_osd(p: QPainter, rect: QRectF, data, scale: float = 1.0) -> None:
             top = rect.y()
         if bh is None:
             bh = base_h
-        # label top
-        draw_text(p, x + 12 * s, top + 14 * s + fm.ascent() / 2,
+        # label top-left, % + reset suffix top-right
+        pct_txt = f"{int(pct * 100)}%"
+        layout = seg_text_layout(x, w, label, pct_txt, suffix, label_f, body_f, s)
+        baseline = top + 14 * s + fm.ascent() / 2
+        draw_text(p, layout["label_x"], baseline,
                   label, hex_to_qcolor(t["text_dim"]), label_f,
                   letter_spacing_px=1.5 * s)
-        # % + suffix right
-        pct_txt = f"{int(pct * 100)}%"
-        adv = QFontMetrics(body_f).horizontalAdvance(pct_txt)
-        suf_w = fm.horizontalAdvance(suffix)
-        draw_text(p, x + w - 12 * s - suf_w - 6 * s - adv,
-                  top + 14 * s + fm.ascent() / 2,
+        draw_text(p, layout["pct_x"], baseline,
                   pct_txt, hex_to_qcolor(t["text_primary"]), body_f)
-        draw_text(p, x + w - 12 * s - suf_w,
-                  top + 14 * s + fm.ascent() / 2,
-                  suffix, hex_to_qcolor(t["text_dim"]), label_f)
+        if layout["suffix_x"] is not None:
+            draw_text(p, layout["suffix_x"], baseline,
+                      suffix, hex_to_qcolor(t["text_dim"]), label_f)
         # bar
         bar_y = top + bh - 14 * s
         draw_block_bar(p, x + 12 * s, bar_y, w - 24 * s, m["bar_h"] * s,

@@ -19,7 +19,7 @@ from PySide6.QtGui import QColor, QFont, QFontMetrics, QPainter, QPen
 
 from ._paint import (
     STALE_OPACITY, draw_block_bar, draw_text, draw_ticker_marquee, fit_expired_notice,
-    hex_to_qcolor, mono_font, ui_font,
+    hex_to_qcolor, mono_font, text_width, ui_font,
 )
 
 
@@ -78,6 +78,12 @@ def _draw_ring_full(p: QPainter, cx: float, cy: float, r: float,
         p.drawArc(rect, 90 * 16, -int(360 * pct * 16))
 
 
+def title_separator_x(x: float, label_f, s: float) -> float:
+    """Where the rule after the letter-spaced CLAUDE title goes: measured with
+    its spacing, or the rule cuts through the title's last letter."""
+    return x + text_width("CLAUDE", label_f, 2.0 * s) + 8 * s
+
+
 def paint_osd(p: QPainter, rect: QRectF, data, scale: float = 1.0) -> None:
     """Dashboard OSD: subagent badge + LIVE indicator header, two big-number
     rows (session/weekly) with thin bars, scrolling ticker footer."""
@@ -107,7 +113,7 @@ def paint_osd(p: QPainter, rect: QRectF, data, scale: float = 1.0) -> None:
     draw_text(p, x, bl, "CLAUDE", hex_to_qcolor(t["text_secondary"]),
               label_f, letter_spacing_px=2.0 * s)
     # vertical separator
-    sep_x = x + fm.horizontalAdvance("CLAUDE") + 10 * s
+    sep_x = title_separator_x(x, label_f, s)
     p.setPen(hex_to_qcolor(t["border"]))
     p.drawLine(QPointF(sep_x, y + 2 * s), QPointF(sep_x, y + fm.height()))
     header_end = sep_x
@@ -130,7 +136,7 @@ def paint_osd(p: QPainter, rect: QRectF, data, scale: float = 1.0) -> None:
                   letter_spacing_px=1.0 * s)
     elif getattr(data, "is_live", False):
         live = f"● LIVE {data.live_tok_per_min:.1f}K T/M"
-        lw = QFontMetrics(small_f).horizontalAdvance(live) + 2 * s
+        lw = text_width(live, small_f, 1.0 * s)
         draw_text(p, x + w - lw, bl, live,
                   hex_to_qcolor(t["live_indicator"]), small_f,
                   letter_spacing_px=1.0 * s)
