@@ -54,6 +54,20 @@ Open an [issue](https://github.com/bozdemir/claude-usage-widget/issues) with:
 
 Detailed reports with a root-cause analysis are especially appreciated.
 
+## README images
+
+The pictures in `assets/` are rendered by the widget itself from made-up
+data, so they never show anyone's real projects or spend:
+
+```bash
+.venv/bin/python scripts/gen_readme_assets.py            # all of them
+.venv/bin/python scripts/gen_readme_assets.py hero.gif   # just one
+```
+
+The animated `hero.gif` needs `ffmpeg`. The OSD is designed around
+JetBrains Mono and the pictures use Inter; if they aren't installed, set
+`README_ASSET_FONTS` to a folder with their `.ttf` files.
+
 ## Releases
 
 Maintainer checklist: [docs/RELEASING.md](docs/RELEASING.md).
